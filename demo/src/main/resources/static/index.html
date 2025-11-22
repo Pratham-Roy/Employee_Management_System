@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Employee  Management System</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f0f2f5;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            text-align: center;
+            color: #1a73e8;
+            border-bottom: 2px solid #1a73e8;
+            padding-bottom: 15px;
+        }
+
+        /* Grid Layout */
+        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .full-width { grid-column: span 2; }
+
+        /* Inputs */
+        label { font-weight: 600; color: #444; display: block; margin-bottom: 5px; margin-top: 10px; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+
+        /* Buttons */
+        button {
+            width: 100%; padding: 12px; margin-top: 20px; border: none;
+            border-radius: 6px; color: white; font-weight: bold; cursor: pointer; font-size: 1rem;
+        }
+        .btn-save { background-color: #1a73e8; }
+        .btn-save:hover { background-color: #1557b0; }
+
+        .btn-del { background-color: #d93025; }
+        .btn-del:hover { background-color: #b31412; }
+
+        .btn-analytics { background-color: #188038; }
+
+        /* Console Output */
+        pre {
+            background: #202124; color: #4caf50; padding: 15px;
+            border-radius: 8px; overflow-x: auto; min-height: 100px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>HCL Employee Management (Full Stack)</h2>
+
+<div class="container">
+    <!-- 1. ADD FORM (Matches your Entity Structure) -->
+    <div class="card">
+        <h3 style="margin-top:0">1. Add New Employee</h3>
+
+        <div style="display: flex; gap: 10px;">
+            <div style="flex: 1;">
+                <label>First Name</label>
+                <input type="text" id="firstname" placeholder="e.g. Rahul">
+            </div>
+            <div style="flex: 1;">
+                <label>Last Name</label>
+                <input type="text" id="lastname" placeholder="e.g. Verma">
+            </div>
+        </div>
+
+        <label>Designation</label>
+        <input type="text" id="designation" placeholder="e.g. Java Developer">
+
+        <label>Salary</label>
+        <input type="number" id="salary" placeholder="e.g. 65000">
+
+        <button class="btn-save" onclick="addEmployee()">Save to Database</button>
+    </div>
+
+    <!-- 2. DELETE & SEARCH -->
+    <div class="card">
+        <h3 style="margin-top:0">2. Manage Employees</h3>
+        <label>Employee ID (empid)</label>
+        <input type="number" id="targetId" placeholder="Enter ID to Delete or Search">
+
+        <div style="display:flex; gap:10px;">
+            <button class="btn-analytics" style="background:#f9ab00; color:black;" onclick="getDetails()">Search (JDBC)</button>
+            <button class="btn-del" onclick="deleteEmployee()">Delete (JDBC)</button>
+        </div>
+        <br>
+        <hr>
+        <button class="btn-analytics" onclick="getStats()">Load Department Analytics</button>
+    </div>
+
+    <!-- 3. OUTPUT -->
+    <div class="card full-width">
+        <h3>System Logs</h3>
+        <pre id="output">Waiting for user action...</pre>
+    </div>
+</div>
+
+<script>
+    // Since your HTML is in a separate folder, we point to the full URL
+    const API_URL = 'http://localhost:8080/api';
+
+    // Helper to display logs
+    function log(data) {
+        const time = new Date().toLocaleTimeString();
+        const text = typeof data === 'object' ? JSON.stringify(data, null, 2) : data;
+        document.getElementById('output').innerText = `[${time}] Server Response:\n${text}`;
+    }
+
+    // 1. ADD EMPLOYEE
+    async function addEmployee() {
+        const empData = {
+            firstname: document.getElementById('firstname').value,
+            lastname: document.getElementById('lastname').value,
+            designation: document.getElementById('designation').value,
+            salary: parseFloat(document.getElementById('salary').value)
+        };
+
+        try {
+            const res = await fetch(`${API_URL}/add`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(empData)
+            });
+            const result = await res.json();
+            log(result);
+            if(res.ok) alert("Employee Saved!");
+        } catch (e) { log("Error: Check if Backend is running!"); }
+    }
+
+    // 2. DELETE EMPLOYEE
+    async function deleteEmployee() {
+        const id = document.getElementById('targetId').value;
+        if(!id) return alert("Enter an ID first");
+
+        if(confirm(`Delete Employee ID ${id}?`)) {
+            try {
+                const res = await fetch(`${API_URL}/delete/${id}`, { method: 'DELETE' });
+                const text = await res.text();
+                log(text);
+            } catch (e) { log("Error Deleting."); }
+        }
+    }
+
+    // 3. GET DETAILS
+    async function getDetails() {
+        const id = document.getElementById('targetId').value;
+        if(!id) return alert("Enter an ID first");
+
+        try {
+            const res = await fetch(`${API_URL}/details/${id}`);
+            const data = await res.json();
+            log(data);
+        } catch (e) { log("Error Fetching Details."); }
+    }
+
+    // 4. GET STATS
+    async function getStats() {
+        try {
+            const res = await fetch(`${API_URL}/stats`);
+            const data = await res.json();
+            log(data);
+        } catch (e) { log("Error Fetching Stats."); }
+    }
+</script>
+</body>
+</html>
