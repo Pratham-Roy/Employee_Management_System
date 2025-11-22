@@ -1,13 +1,13 @@
 package com.example.demo.controller;
 
 import com.example.demo.model.Employee;
-import com.example.demo.repository.Employeerepository; // Make sure this matches your file name exactly (Capital R?)
 import com.example.demo.repository.Employeerepository;
-import com.example.demo.service.Analyticservice;      // Check if your Service file is Analyticservice or AnalyticsService
+import com.example.demo.repository.Employeerepository;
+import com.example.demo.service.Analyticservice;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List; // <--- THIS WAS MISSING
+import java.util.List;
 import java.util.Map;
 
 @RestController
